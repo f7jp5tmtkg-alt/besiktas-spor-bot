@@ -1,13 +1,19 @@
-
 name: Besiktas Bot
 
 on:
   workflow_dispatch:
+  schedule:
+    # Her gün Türkiye saatiyle 12:00 (UTC 09:00)
+    - cron: "0 9 * * *"
+    # Maç günleri için ek kontrol: 19:00 ve 21:00 (UTC 16:00 ve 18:00)
+    - cron: "0 16,18 * * *"
+
+permissions:
+  contents: write
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
@@ -23,6 +29,16 @@ jobs:
       - name: Besiktas botunu çalıştır
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python bot.py
+
+      - name: Son gönderilen kayıt dosyasını güncelle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add last_sent.json 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update last_sent.json"
+            git push
+          fi
