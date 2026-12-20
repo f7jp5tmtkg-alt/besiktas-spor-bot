@@ -1,4 +1,3 @@
-
 import os
 import requests
 
@@ -27,7 +26,9 @@ def check_besiktas():
 
     if data.get("response"):
         team = data["response"][0]["team"]
-        print("Beşiktaş bulundu:", team["name"], team["id"])
+        msg = f"Beşiktaş bulundu: {team['name']} (ID: {team['id']})"
+        print(msg)
+        send_message(msg)
     else:
         print("Beşiktaş bulunamadı:", data)
 
